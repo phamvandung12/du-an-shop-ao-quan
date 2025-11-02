@@ -1,0 +1,6 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "flutter": {
+    "platforms": {"android":{"default":{"projectId":"shopquanao-995a4","appId":"1:201499795623:android:f9d91f9330cff587f1fb82","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"shopquanao-995a4","appId":"1:201499795623:ios:a61096af32ab2faff1fb82","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"macos":{"default":{"projectId":"shopquanao-995a4","appId":"1:201499795623:ios:a61096af32ab2faff1fb82","uploadDebugSymbols":false,"fileOutput":"macos/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"shopquanao-995a4","configurations":{"android":"1:201499795623:android:f9d91f9330cff587f1fb82","ios":"1:201499795623:ios:a61096af32ab2faff1fb82","macos":"1:201499795623:ios:a61096af32ab2faff1fb82","web":"1:201499795623:web:845aa733b6c63f03f1fb82","windows":"1:201499795623:web:3c9931ec8676c136f1fb82"}}}}}}

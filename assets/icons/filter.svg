@@ -1,0 +1,7 @@
+<!-- assets/icons/filter.svg -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round">
+  <!-- Funnel / phễu lọc -->
+  <path d="M4 5h16a1.1 1.1 0 0 1 .86 1.78L14.1 15.2a1.1 1.1 0 0 0-.22.66v3.07l-4 1.82v-4.9a1.1 1.1 0 0 0-.22-.66L3.14 6.78A1.1 1.1 0 0 1 4 5z"/>
+</svg>

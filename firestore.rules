@@ -1,0 +1,188 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ============================================
+    // HELPER FUNCTIONS
+    // ============================================
+    
+    // Check if user is authenticated
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    // Check if user is admin
+    function isAdmin() {
+      return isSignedIn() && 
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    
+    // Check if accessing own document
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+    
+    // ============================================
+    // USERS COLLECTION
+    // ============================================
+    // Users can read own profile
+    // Only admins can write/update user roles
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isSignedIn(); // Tự động tạo khi register
+      allow update, delete: if isAdmin(); // Only admin can change roles
+      
+      // Addresses subcollection: Users can only access their own addresses
+      match /addresses/{addressId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId);
+        allow update: if isOwner(userId);
+        allow delete: if isOwner(userId);
+      }
+    }
+    
+    // ============================================
+    // PRODUCTS COLLECTION
+    // ============================================
+    // Everyone can read products (public)
+    // ONLY ADMIN can create, update, delete products
+    match /products/{productId} {
+      allow read: if true; // Public read for all users
+      allow create: if isAdmin(); // Only admin can add products
+      allow update: if isAdmin(); // Only admin can edit products
+      allow delete: if isAdmin(); // Only admin can delete products
+    }
+    
+    // ============================================
+    // CARTS COLLECTION
+    // ============================================
+    // Users can only access their own cart
+    match /carts/{userId} {
+      allow read, write: if isOwner(userId);
+      
+      // Allow cart items subcollection
+      match /items/{itemId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+    
+    // ============================================
+    // FAVORITES COLLECTION
+    // ============================================
+    // Users can only access their own favorites
+    match /favorites/{userId} {
+      allow read, write: if isOwner(userId);
+    }
+    
+    // ============================================
+    // ORDERS COLLECTION
+    // ============================================
+    // Users can read own orders and cancel them
+    // Admins can read and update all orders
+    match /orders/{orderId} {
+      allow read: if isOwner(resource.data.userId) || isAdmin();
+      allow create: if isSignedIn();
+      allow update: if isAdmin() || 
+                     (isOwner(resource.data.userId) && 
+                      request.resource.data.status == 'cancelled' &&
+                      resource.data.status == 'pending'); // Users can only cancel pending orders
+      allow delete: if isAdmin();
+    }
+    
+    // ============================================
+    // CHAT ROOMS COLLECTION
+    // ============================================
+    // Chat rooms between users and admin
+    // chatRoomId = userId (one chat room per user)
+    match /chatRooms/{chatRoomId} {
+      // Users can read their own chat room, admins can read all
+      allow read: if isOwner(chatRoomId) || isAdmin();
+      
+      // Users and admins can create/update chat rooms
+      allow create, update: if isOwner(chatRoomId) || isAdmin();
+      
+      // Only admins can delete chat rooms
+      allow delete: if isAdmin();
+      
+      // Messages subcollection
+      match /messages/{messageId} {
+        // Users can read their own messages, admins can read all
+        allow read: if isOwner(chatRoomId) || isAdmin();
+        
+        // Users and admins can create messages in their chat room
+        allow create: if isOwner(chatRoomId) || isAdmin();
+        
+        // Messages can be updated to mark as read
+        allow update: if isOwner(chatRoomId) || isAdmin();
+        
+        // Only admins can delete messages
+        allow delete: if isAdmin();
+      }
+    }
+    
+    // ============================================
+    // SETTINGS COLLECTION (Flash Sale, etc.)
+    // ============================================
+    // Anyone can read settings (for Flash Sale display)
+    // Only admins can write settings
+    match /settings/{settingId} {
+      allow read: if true; // Public read for Flash Sale config
+      allow write: if isAdmin(); // Only admin can update settings
+    }
+    
+    // ============================================
+    // COUPONS COLLECTION
+    // ============================================
+    // Anyone can read active coupons (for applying codes)
+    // Users can update usedCount when using coupon
+    // Only admins can create/delete coupons
+    match /coupons/{couponId} {
+      allow read: if true; // Public read to check and apply coupons
+      allow create: if isAdmin(); // Only admin can create coupons
+      allow update: if isSignedIn(); // Temporarily allow all updates for signed-in users
+      allow delete: if isAdmin(); // Only admin can delete coupons
+    }
+    
+    // ============================================
+    // ADMIN NOTIFICATIONS COLLECTION
+    // ============================================
+    // Only admins can read, update, and delete notifications
+    match /adminNotifications/{notificationId} {
+      allow read: if isAdmin(); // Only admin can read notifications
+      allow create: if true; // System can create notifications
+      allow update: if isAdmin(); // Only admin can mark as read
+      allow delete: if isAdmin(); // Only admin can delete notifications
+    }
+    
+    // ============================================
+    // CATEGORIES COLLECTION
+    // ============================================
+    // Everyone can read categories (for product forms, filters)
+    // Only admins can create, update, delete categories
+    match /categories/{categoryId} {
+      allow read: if true; // Public read for category dropdowns
+      allow create: if isAdmin(); // Only admin can add categories
+      allow update: if isAdmin(); // Only admin can edit categories
+      allow delete: if isAdmin(); // Only admin can delete categories
+    }
+    
+    // ============================================
+    // BANNERS COLLECTION
+    // ============================================
+    // Everyone can read active banners (for home page)
+    // Only admins can create, update, delete banners
+    match /banners/{bannerId} {
+      allow read: if true; // Public read for home page banners
+      allow create: if isAdmin(); // Only admin can add banners
+      allow update: if isAdmin(); // Only admin can edit/reorder banners
+      allow delete: if isAdmin(); // Only admin can delete banners
+    }
+    
+    // ============================================
+    // DEFAULT: DENY ALL OTHER COLLECTIONS
+    // ============================================
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

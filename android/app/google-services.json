@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "201499795623",
+    "project_id": "shopquanao-995a4",
+    "storage_bucket": "shopquanao-995a4.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:201499795623:android:f9d91f9330cff587f1fb82",
+        "android_client_info": {
+          "package_name": "com.example.shopquanaohd"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDgbahvMaVsKRbIC4uYOAzhKOZTzUzs2l4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
